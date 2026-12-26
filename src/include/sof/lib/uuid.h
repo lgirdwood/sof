@@ -96,12 +96,13 @@ struct sof_uuid_entry {
 #else
 /* Host builds emit two definitions, one into the runtime (which may not
  * be linked if unreferenced) and a separate one in the .static_uuids
- * section.
+ * section, kept even when only the log module uses the UUID, as nothing
+ * then references it.
  */
 #define _UUID(uuid_name)    (&(uuid_name ## _ldc))
 #define _RT_UUID(uuid_name) (&(uuid_name))
 #define _DEF_UUID(entity_name, uuid_name, initializer)		\
-	__section(".static_uuids")				\
+	__section(".static_uuids") __attribute__((used))	\
 	static const struct sof_uuid_entry uuid_name ## _ldc	\
 		= { .id = initializer, .name = entity_name };	\
 	const struct sof_uuid uuid_name = initializer
