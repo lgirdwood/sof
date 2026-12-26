@@ -234,26 +234,26 @@ ZTEST(dp_buffer_suite, test_ring_buffer_state_and_unbind)
 
 	/* Unbound endpoints must report COMP_STATE_NOT_EXIST */
 	zassert_equal(source_get_comp_state(src), COMP_STATE_NOT_EXIST);
-	zassert_equal(sink_get_state(snk), COMP_STATE_NOT_EXIST);
+	zassert_equal(sink_get_comp_state(snk), COMP_STATE_NOT_EXIST);
 
 	zassert_equal(sink_bind(snk, &producer_ep.mod), 0);
 	zassert_equal(source_bind(src, &consumer_ep.mod), 0);
 
 	/* Each side queries its peer component state */
 	zassert_equal(source_get_comp_state(src), COMP_STATE_ACTIVE);
-	zassert_equal(sink_get_state(snk), COMP_STATE_PREPARE);
+	zassert_equal(sink_get_comp_state(snk), COMP_STATE_PREPARE);
 
 	producer_ep.dev.state = COMP_STATE_PAUSED;
 	consumer_ep.dev.state = COMP_STATE_ACTIVE;
 	zassert_equal(source_get_comp_state(src), COMP_STATE_PAUSED);
-	zassert_equal(sink_get_state(snk), COMP_STATE_ACTIVE);
+	zassert_equal(sink_get_comp_state(snk), COMP_STATE_ACTIVE);
 
 	/* Symmetric unbind runs both sink and source cache invalidation hooks */
 	zassert_equal(sink_unbind(snk), 0);
 	zassert_equal(source_unbind(src), 0);
 
 	zassert_equal(source_get_comp_state(src), COMP_STATE_NOT_EXIST);
-	zassert_equal(sink_get_state(snk), COMP_STATE_NOT_EXIST);
+	zassert_equal(sink_get_comp_state(snk), COMP_STATE_NOT_EXIST);
 
 	buffer_free(buf);
 }
@@ -491,7 +491,7 @@ ZTEST(dp_buffer_suite, test_dp_to_dp_two_threads_cross_core_pipeline)
 
 	/* Verify cross-core peer state resolution through shared mid_buf */
 	zassert_equal(source_get_comp_state(dp2_ctx.src), COMP_STATE_ACTIVE);
-	zassert_equal(sink_get_state(dp1_ctx.snk), COMP_STATE_ACTIVE);
+	zassert_equal(sink_get_comp_state(dp1_ctx.snk), COMP_STATE_ACTIVE);
 
 	/*
 	 * Launch DP1 and DP2 worker threads concurrently at matching priority

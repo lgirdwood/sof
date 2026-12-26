@@ -269,10 +269,7 @@ static int ring_buffer_release_data(struct sof_source *source, size_t free_size)
 
 static int ring_buffer_source_get_state(struct sof_source *source)
 {
-	struct ring_buffer *ring_buffer = ring_buffer_from_source(source);
-	struct processing_module *producer;
-
-	CORE_CHECK_STRUCT(&ring_buffer->audio_buffer);
+	CORE_CHECK_STRUCT(&ring_buffer_from_source(source)->audio_buffer);
 
 #if CONFIG_SOF_USERSPACE_APPLICATION
 	/*
@@ -284,16 +281,12 @@ static int ring_buffer_source_get_state(struct sof_source *source)
 		return COMP_STATE_NOT_EXIST;
 #endif
 
-	producer = sink_get_bound_module(&ring_buffer->audio_buffer._sink_api);
-	return producer ? comp_get_state(producer->dev) : COMP_STATE_NOT_EXIST;
+	return audio_buffer_source_get_state(source);
 }
 
 static int ring_buffer_sink_get_state(struct sof_sink *sink)
 {
-	struct ring_buffer *ring_buffer = ring_buffer_from_sink(sink);
-	struct processing_module *consumer;
-
-	CORE_CHECK_STRUCT(&ring_buffer->audio_buffer);
+	CORE_CHECK_STRUCT(&ring_buffer_from_sink(sink)->audio_buffer);
 
 #if CONFIG_SOF_USERSPACE_APPLICATION
 	/*
@@ -305,8 +298,7 @@ static int ring_buffer_sink_get_state(struct sof_sink *sink)
 		return COMP_STATE_NOT_EXIST;
 #endif
 
-	consumer = source_get_bound_module(&ring_buffer->audio_buffer._source_api);
-	return consumer ? comp_get_state(consumer->dev) : COMP_STATE_NOT_EXIST;
+	return audio_buffer_sink_get_state(sink);
 }
 
 __cold int ring_buffer_module_unbind(struct sof_sink *sink)
@@ -352,7 +344,6 @@ static const struct source_ops ring_buffer_source_ops = {
 	.audio_set_ipc_params = audio_buffer_source_set_ipc_params,
 	.on_audio_format_set = audio_buffer_source_on_audio_format_set,
 	.set_alignment_constants = audio_buffer_source_set_alignment_constants,
-	.get_state = audio_buffer_source_get_state,
 };
 
 static const struct sink_ops ring_buffer_sink_ops = {
@@ -365,7 +356,6 @@ static const struct sink_ops ring_buffer_sink_ops = {
 	.on_audio_format_set = audio_buffer_sink_on_audio_format_set,
 	.set_alignment_constants = audio_buffer_sink_set_alignment_constants,
 	.get_lft = audio_buffer_sink_get_lft,
-	.get_state = audio_buffer_sink_get_state,
 };
 
 static const struct audio_buffer_ops audio_buffer_ops = {
